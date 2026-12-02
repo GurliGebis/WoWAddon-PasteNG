@@ -1,3 +1,6 @@
+# 12.1.7-20261202-1
+* Updated Retail TOC to match 12.1.7
+
 # 12.1.5-20261126-1
 * Battle.net friend is now looked up once per paste, so the not-found popup shows once.
 * Added an explicit anchor to the addon compartment tooltip.
