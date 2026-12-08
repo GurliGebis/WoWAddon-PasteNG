@@ -428,6 +428,7 @@ do
         local selectedTarget = target or DBModule:GetValue("selected_target")
 
         if not targets[selectedTarget] then
+            PasteNG:Print(L["You cannot send to that channel right now"])
             return
         end
 
