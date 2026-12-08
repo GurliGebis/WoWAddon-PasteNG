@@ -751,9 +751,9 @@ do
     end
 
     local function TextBox_OnTextChanged()
+        -- Only refresh what depends on the text. The Load, Delete and Export buttons depend on
+        -- saved data and the loaded paste, which don't change while typing.
         DialogModule:UpdateFooter()
-        DialogModule:RefreshLoadDeleteButtons()
-        DialogModule:RefreshExportButton()
         DialogModule:RefreshPasteCloseButtons()
         DialogModule:RefreshShareButton()
     end
