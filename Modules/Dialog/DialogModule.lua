@@ -333,17 +333,24 @@ do
         end
     end
 
+    -- The slash command hash only needs to be refreshed once per paste, not once per line.
+    local slashHashStale = true
+
     local function ExecuteSlashCommand(text)
         local cmd, args = text:match("^(/[^%s]+)%s*(.*)")
         if not cmd then return end
         cmd = strupper(cmd)
 
-        -- Ensure hash_SlashCmdList is up to date (lazily populated by Blizzard)
-        -- ChatFrameUtil only exists on newer clients; older ones use the global function.
-        local importAllListsToHash = (ChatFrameUtil and ChatFrameUtil.ImportAllListsToHash) or ChatFrame_ImportAllListsToHash
+        if slashHashStale then
+            -- Ensure hash_SlashCmdList is up to date (lazily populated by Blizzard)
+            -- ChatFrameUtil only exists on newer clients; older ones use the global function.
+            local importAllListsToHash = (ChatFrameUtil and ChatFrameUtil.ImportAllListsToHash) or ChatFrame_ImportAllListsToHash
 
-        if importAllListsToHash then
-            importAllListsToHash()
+            if importAllListsToHash then
+                importAllListsToHash()
+            end
+
+            slashHashStale = false
         end
 
         local handler = hash_SlashCmdList and hash_SlashCmdList[cmd]
@@ -361,6 +368,8 @@ do
     end
 
     function DialogModule:SendPaste(text, target)
+        slashHashStale = true
+
         -- Battle.net account lookup is done once per paste, not once per line.
         local bnetAccountID
         local bnetLookupDone = false
