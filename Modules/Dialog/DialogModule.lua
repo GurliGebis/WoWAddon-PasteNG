@@ -163,6 +163,9 @@ do
             if not DialogModule.CurrentPasteIsDeleted then
                 DialogModule.SaveButton:Enable()
                 DialogModule.SaveAsButton:Enable()
+            else
+                DialogModule.SaveButton:Disable()
+                DialogModule.SaveAsButton:Disable()
             end
 
             DialogModule.ClearButton:Enable()
@@ -1232,6 +1235,13 @@ StaticPopupDialogs["PASTENG_SAVE"] = {
             pasteName = self.EditBox:GetText()
         else
             pasteName = self.editBox:GetText()
+        end
+
+        -- Ignore empty or whitespace-only names, and trim the rest.
+        pasteName = strtrim(pasteName or "")
+
+        if pasteName == "" then
+            return
         end
 
         if DBModule:DoesPasteExist(pasteName) then

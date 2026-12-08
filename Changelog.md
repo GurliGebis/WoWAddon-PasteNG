@@ -1,3 +1,6 @@
+# 12.1.7-20261208-1
+* Pastes can no longer be saved with an empty or whitespace-only name.
+
 # 12.1.7-20261202-1
 * Updated Retail TOC to match 12.1.7
 
