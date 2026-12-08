@@ -1068,7 +1068,7 @@ function DialogModule:SharePasteReceived(_, message, _, sender)
 
     local success, deserializedMessage = AceSerializer:Deserialize(message)
 
-    if success == false then
+    if success == false or type(deserializedMessage) ~= "string" or #deserializedMessage > 100000 then
         return
     end
 
