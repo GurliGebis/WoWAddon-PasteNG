@@ -163,6 +163,9 @@ do
             if not DialogModule.CurrentPasteIsDeleted then
                 DialogModule.SaveButton:Enable()
                 DialogModule.SaveAsButton:Enable()
+            else
+                DialogModule.SaveButton:Disable()
+                DialogModule.SaveAsButton:Disable()
             end
 
             DialogModule.ClearButton:Enable()
@@ -330,17 +333,24 @@ do
         end
     end
 
+    -- The slash command hash only needs to be refreshed once per paste, not once per line.
+    local slashHashStale = true
+
     local function ExecuteSlashCommand(text)
         local cmd, args = text:match("^(/[^%s]+)%s*(.*)")
         if not cmd then return end
         cmd = strupper(cmd)
 
-        -- Ensure hash_SlashCmdList is up to date (lazily populated by Blizzard)
-        -- ChatFrameUtil only exists on newer clients; older ones use the global function.
-        local importAllListsToHash = (ChatFrameUtil and ChatFrameUtil.ImportAllListsToHash) or ChatFrame_ImportAllListsToHash
+        if slashHashStale then
+            -- Ensure hash_SlashCmdList is up to date (lazily populated by Blizzard)
+            -- ChatFrameUtil only exists on newer clients; older ones use the global function.
+            local importAllListsToHash = (ChatFrameUtil and ChatFrameUtil.ImportAllListsToHash) or ChatFrame_ImportAllListsToHash
 
-        if importAllListsToHash then
-            importAllListsToHash()
+            if importAllListsToHash then
+                importAllListsToHash()
+            end
+
+            slashHashStale = false
         end
 
         local handler = hash_SlashCmdList and hash_SlashCmdList[cmd]
@@ -358,6 +368,8 @@ do
     end
 
     function DialogModule:SendPaste(text, target)
+        slashHashStale = true
+
         -- Battle.net account lookup is done once per paste, not once per line.
         local bnetAccountID
         local bnetLookupDone = false
@@ -425,6 +437,7 @@ do
         local selectedTarget = target or DBModule:GetValue("selected_target")
 
         if not targets[selectedTarget] then
+            PasteNG:Print(L["You cannot send to that channel right now"])
             return
         end
 
@@ -747,9 +760,9 @@ do
     end
 
     local function TextBox_OnTextChanged()
+        -- Only refresh what depends on the text. The Load, Delete and Export buttons depend on
+        -- saved data and the loaded paste, which don't change while typing.
         DialogModule:UpdateFooter()
-        DialogModule:RefreshLoadDeleteButtons()
-        DialogModule:RefreshExportButton()
         DialogModule:RefreshPasteCloseButtons()
         DialogModule:RefreshShareButton()
     end
@@ -773,11 +786,12 @@ do
         if key == CHAT_TYPE_WHISPER or key == CHAT_TYPE_BN_WHISPER then
             targetNameTextBox:SetDisabled(false)
             targetNameTextBox:SetFocus()
-
-            DialogModule:RefreshPasteCloseButtons()
         else
             targetNameTextBox:SetDisabled(true)
         end
+
+        -- The paste buttons depend on the selected target, so always refresh them.
+        DialogModule:RefreshPasteCloseButtons()
     end
 
     local function TargetNameTextBox_OnEnterPressed(self)
@@ -1063,7 +1077,7 @@ function DialogModule:SharePasteReceived(_, message, _, sender)
 
     local success, deserializedMessage = AceSerializer:Deserialize(message)
 
-    if success == false then
+    if success == false or type(deserializedMessage) ~= "string" or #deserializedMessage > 100000 then
         return
     end
 
@@ -1232,6 +1246,13 @@ StaticPopupDialogs["PASTENG_SAVE"] = {
             pasteName = self.EditBox:GetText()
         else
             pasteName = self.editBox:GetText()
+        end
+
+        -- Ignore empty or whitespace-only names, and trim the rest.
+        pasteName = strtrim(pasteName or "")
+
+        if pasteName == "" then
+            return
         end
 
         if DBModule:DoesPasteExist(pasteName) then

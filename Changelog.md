@@ -1,3 +1,11 @@
+# 12.1.7-20261208-1
+* Pastes can no longer be saved with an empty or whitespace-only name.
+* /pasteng send now tells you when the channel is unavailable.
+* Paste buttons are refreshed when switching away from a whisper target.
+* Shared pastes that are not text or are oversized are ignored.
+* Typing no longer refreshes buttons that depend only on saved data.
+* Slash command hash is imported once per paste instead of per line.
+
 # 12.1.7-20261202-1
 * Updated Retail TOC to match 12.1.7
 
