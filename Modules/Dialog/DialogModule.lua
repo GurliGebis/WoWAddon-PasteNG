@@ -777,11 +777,12 @@ do
         if key == CHAT_TYPE_WHISPER or key == CHAT_TYPE_BN_WHISPER then
             targetNameTextBox:SetDisabled(false)
             targetNameTextBox:SetFocus()
-
-            DialogModule:RefreshPasteCloseButtons()
         else
             targetNameTextBox:SetDisabled(true)
         end
+
+        -- The paste buttons depend on the selected target, so always refresh them.
+        DialogModule:RefreshPasteCloseButtons()
     end
 
     local function TargetNameTextBox_OnEnterPressed(self)
